@@ -75,7 +75,7 @@
         </div>
 
         <button type="submit" id="registerBtn"
-            class="w-full bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold py-3 rounded-lg hover:from-purple-600 hover:to-pink-700 transition duration-300 transform hover:scale-105">
+            class="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold py-3 rounded-lg hover:from-blue-600 hover:to-blue-700 transition duration-300 transform hover:scale-105">
             Create Account
         </button>
     </form>
@@ -84,7 +84,7 @@
 
     <div class="mt-6 text-center">
         <p class="text-gray-600">Already have an account?
-            <a href="login.html" class="text-purple-500 font-medium hover:underline">Login</a>
+            <a href="/login" class="text-purple-500 font-medium hover:underline">Login</a>
         </p>
     </div>
 </div>

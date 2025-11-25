@@ -1,0 +1,108 @@
+<?php
+session_start();
+
+// MUST be logged in
+if (!isset($_SESSION['user_id'])) {
+    header("Location: /login.php");
+    exit;
+}
+
+$adminId = $_SESSION['user_id'];
+$errors = [];
+$success = "";
+
+// FETCH CURRENT ADMIN DATA
+$stmt = $pdo->prepare("SELECT name, email, profile_image FROM admins WHERE id = ?");
+$stmt->execute([$adminId]);
+$admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// HANDLE UPDATE
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    $name = trim($_POST["name"]);
+    $email = trim($_POST["email"]);
+    $password = trim($_POST["password"]);
+    $confirm = trim($_POST["confirmPassword"]);
+
+    // Validate name
+    if ($name === "") $errors[] = "Name is required.";
+
+    // Validate email
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = "Invalid email format.";
+    } else {
+        // Check if exists for another admin
+        $check = $pdo->prepare("SELECT id FROM admins WHERE email = ? AND id != ?");
+        $check->execute([$email, $adminId]);
+
+        if ($check->fetch()) {
+            $errors[] = "Email already exists.";
+        }
+    }
+
+    // Validate password (only if typed)
+    if ($password !== "") {
+        if (strlen($password) < 6) {
+            $errors[] = "Password must be at least 6 characters.";
+        }
+        if ($password !== $confirm) {
+            $errors[] = "Passwords do not match.";
+        }
+    }
+
+    /** --------------- IMAGE UPLOAD ---------------- */
+    $profileImage = $admin["profile_image"] ?? "default.jpg";
+
+    if (!empty($_FILES['profileImage']['name'])) {
+        $file = $_FILES['profileImage'];
+        $allowed = ["image/jpeg", "image/png", "image/jpg", "image/gif"];
+
+        if (!in_array($file['type'], $allowed)) {
+            $errors[] = "Only JPG, PNG, GIF allowed.";
+        } else {
+            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $newFile = uniqid() . "_" . time() . ".$ext";
+
+            $uploadDir = "assets/admin/";
+            $path = $uploadDir . $newFile;
+
+            if (!file_exists($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
+
+            if (move_uploaded_file($file['tmp_name'], $path)) {
+                if ($profileImage !== "default.jpg" && file_exists($uploadDir . $profileImage)) {
+                    unlink($uploadDir . $profileImage);
+                }
+                $profileImage = $newFile;
+            } else {
+                $errors[] = "Failed to upload image.";
+            }
+        }
+    }
+
+    /** --------------- UPDATE DATABASE ---------------- */
+    if (empty($errors)) {
+        if ($password !== "") {
+            // Update with password
+            $hashed = password_hash($password, PASSWORD_DEFAULT);
+
+            $sql = "UPDATE admins SET name=?, email=?, password=?, profile_image=? WHERE id=?";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$name, $email, $hashed, $profileImage, $adminId]);
+        } else {
+            // Update without password
+            $sql = "UPDATE admins SET name=?, email=?, profile_image=? WHERE id=?";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$name, $email, $profileImage, $adminId]);
+        }
+
+        // Update session values
+        $_SESSION["admin_name"] = $name;
+        $_SESSION["admin_email"] = $email;
+        $_SESSION["admin_image"] = $profileImage;
+
+        $success = "Admin profile updated successfully!";
+    }
+}
+?>

@@ -11,6 +11,11 @@ $router->get('/login',[AuthController::class,'index']);
 $router->post('/login',[AuthController::class,'login']);
 $router->get('/register',[AuthController::class,'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
+$router->get('/logout', [AuthController::class, 'logout']);
+
+
+$router->get('/setting', [AuthController::class, 'showProfile'],AuthMiddleware::class);
+$router->post('/setting', [AuthController::class, 'setting'],AuthMiddleware::class);
 
 
 

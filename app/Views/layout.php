@@ -13,8 +13,7 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notiflix/dist/notiflix-3.2.6.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/notiflix/dist/notiflix-3.2.6.min.js"></script>
+
 
 
 </head>
@@ -69,14 +68,14 @@
                         class="menu-item text-indigo-100 px-4 py-2 rounded-lg hover:bg-opacity-10 transition ">
                         People
                     </a>
-                    <a href="/teams"
+                    <!-- <a href="/teams"
                         class="menu-item text-indigo-100 px-4 py-2 rounded-lg hover:bg-opacity-10 transition">
                         Teams
                     </a>
                     <a href="/analytics"
                         class="menu-item text-indigo-100 px-4 py-2 rounded-lg hover:bg-opacity-10 transition">
                         Analytics
-                    </a>
+                    </a> -->
                 </nav>
 
                 <!-- Actions & User -->
@@ -102,37 +101,70 @@
                     </button> -->
 
                     <!-- User Profile -->
-                    <div
-                        class="flex items-center space-x-3 bg-white bg-opacity-10 rounded-lg px-3 py-1 hover:bg-opacity-20 transition cursor-pointer">
+                    <div class="relative">
+                        <!-- Profile Dropdown Toggle -->
+                        <div id="profileToggle"
+                            class="flex items-center space-x-3 bg-white bg-opacity-10 rounded-lg px-3 py-1 hover:bg-opacity-20 transition cursor-pointer">
 
-                        <!-- Profile Image -->
-                        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-white flex-shrink-0">
-                            <img src="/assets/profile/<?php echo $_SESSION['profile_image'] ?? 'default.jpg'; ?>"
-                                alt="Profile" class="w-full h-full object-cover">
+                            <!-- Profile Image -->
+                            <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-white flex-shrink-0">
+                                <img src="/assets/profile/<?php echo $_SESSION['profile_image'] ?? 'default.jpg'; ?>"
+                                    alt="Profile" class="w-full h-full object-cover">
+                            </div>
+
+                            <!-- User Name -->
+                            <span class="text-white font-semibold hidden md:inline">
+                                <?php echo $_SESSION['user_name'] ?? 'Guest'; ?>
+                            </span>
+
+                            <!-- Dropdown Arrow -->
+                            <svg id="dropdownArrow" class="w-4 h-4 text-white ml-auto transition-transform duration-200"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
                         </div>
 
+                        <!-- Dropdown Menu -->
+                        <div id="profileDropdown"
+                            class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg overflow-hidden z-50">
 
+                            <!-- Settings Option -->
+                            <a href="/setting"
+                                class="flex items-center space-x-3 px-4 py-3 hover:bg-gray-100 transition">
+                                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                                    </path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span class="text-gray-700 font-medium">Settings</span>
+                            </a>
 
+                            <!-- Divider -->
+                            <div class="border-t border-gray-200"></div>
 
-                        <!-- User Name -->
-                        <span class="text-white font-semibold hidden md:inline">
-                            <?php echo $_SESSION['user_name'] ?? 'Guest'; ?>
-                        </span>
-
-                        <!-- Dropdown Arrow -->
-                        <svg class="w-4 h-4 text-white ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
-                            </path>
-                        </svg>
+                            <!-- Logout Option -->
+                            <a href="/logout" class="flex items-center space-x-3 px-4 py-3 hover:bg-red-50 transition">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                    </path>
+                                </svg>
+                                <span class="text-red-600 font-medium">Logout</span>
+                            </a>
+                        </div>
                     </div>
 
                     <!-- Mobile Menu Button -->
-                    <button class="md:hidden text-white p-2 hover:bg-white hover:bg-opacity-10 rounded-lg">
+                    <!-- <button class="md:hidden text-white p-2 hover:bg-white hover:bg-opacity-10 rounded-lg">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
-                    </button>
+                    </button> -->
                 </div>
             </div>
         </div>

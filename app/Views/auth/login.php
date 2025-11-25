@@ -32,9 +32,13 @@
         </div>
 
         <button type="submit" id="loginBtn"
-            class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold py-3 rounded-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 transform hover:scale-105">
+            class=" w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold py-3 rounded-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 transform hover:scale-105">
             Login
         </button>
+        <a href="/register" id="loginBtn"
+            class="mt-5 block text-center w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold py-3 rounded-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 transform hover:scale-105">
+            Register
+        </a>
     </form>
 
     <div id="message" class="mt-4 p-3 rounded-lg hidden"></div>

@@ -21,6 +21,30 @@ $(document).ready(function () {
   });
 });
 
+// Toggle dropdown
+const profileToggle = $("#profileToggle");
+const profileDropdown = $("#profileDropdown");
+const dropdownArrow = $("#dropdownArrow");
+
+profileToggle.on("click", function (e) {
+  e.stopPropagation();
+  profileDropdown.toggleClass("hidden");
+  dropdownArrow.toggleClass("rotate-180");
+});
+
+// Close dropdown when clicking outside
+$(document).on("click", function (e) {
+  if (
+    !profileToggle.is(e.target) &&
+    !profileToggle.has(e.target).length &&
+    !profileDropdown.is(e.target) &&
+    !profileDropdown.has(e.target).length
+  ) {
+    profileDropdown.addClass("hidden");
+    dropdownArrow.removeClass("rotate-180");
+  }
+});
+
 $(function () {
   // ===== IMAGE PREVIEW =====
   $("#profileImage").on("change", function () {
@@ -798,3 +822,5 @@ $(document).on("click", ".btn-delete", function () {
     }
   );
 });
+
+// setting up
