@@ -103,13 +103,24 @@
 
                     <!-- User Profile -->
                     <div
-                        class="flex items-center space-x-2 bg-white bg-opacity-10 rounded-lg px-3 py-1.5 hover:bg-opacity-20 transition cursor-pointer">
-                        <div
-                            class="w-8 h-8 bg-gradient-to-br from-yellow-400 to-pink-400 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                            JD
+                        class="flex items-center space-x-3 bg-white bg-opacity-10 rounded-lg px-3 py-1 hover:bg-opacity-20 transition cursor-pointer">
+
+                        <!-- Profile Image -->
+                        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-white flex-shrink-0">
+                            <img src="/assets/profile/<?php echo $_SESSION['profile_image'] ?? 'default.jpg'; ?>"
+                                alt="Profile" class="w-full h-full object-cover">
                         </div>
-                        <span class="text-white font-medium hidden lg:inline">John Doe</span>
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+
+
+
+                        <!-- User Name -->
+                        <span class="text-white font-semibold hidden md:inline">
+                            <?php echo $_SESSION['user_name'] ?? 'Guest'; ?>
+                        </span>
+
+                        <!-- Dropdown Arrow -->
+                        <svg class="w-4 h-4 text-white ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
                             </path>
                         </svg>
@@ -132,9 +143,9 @@
         <div class="w-4/5 mx-auto shadow-sm p-5 bg-gray-50">
             <?php
         // Include subview here
-        if (isset($content) && file_exists($content)) {
-            require $content;
-        }
+           if (isset($content) && file_exists($content)) {
+                require $content;
+            }
         ?>
         </div>
     </main>

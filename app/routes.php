@@ -1,25 +1,35 @@
 <?php
 
+use App\Controllers\AuthController;
 use App\Controllers\Persons\PersonController;
 use App\Controllers\DashboardController;
+use App\Middleware\AuthMiddleware; // Make sure you have this middleware
 
-$router->get('/',[DashboardController::class,'index']);
-$router->get('/show-person',[PersonController::class,'index']);
-$router->get('/create',[PersonController::class,'create']);
+
+
+$router->get('/login',[AuthController::class,'index']);
+$router->post('/login',[AuthController::class,'login']);
+$router->get('/register',[AuthController::class,'showRegister']);
+$router->post('/register', [AuthController::class, 'register']);
+
+
+
+// Dashboard routes
+
+$router->get('/', [DashboardController::class, 'index'], AuthMiddleware::class);
+$router->get('/data-dashboard', [DashboardController::class, 'getPersonsData'], AuthMiddleware::class);
+
+// Person routes
+$router->get('/show-person', [PersonController::class, 'index'], AuthMiddleware::class);
+$router->get('/create', [PersonController::class, 'create'], AuthMiddleware::class);
+
 // Add new person (POST)
-$router->post('/people/store', [PersonController::class,'store']);
+$router->post('/people/store', [PersonController::class, 'store'], AuthMiddleware::class);
 
+// AJAX / Data routes
+$router->get('/persons-data', [PersonController::class, 'getPersonsData'], AuthMiddleware::class);
+$router->get('/persons-edit', [PersonController::class, 'show'], AuthMiddleware::class);
 
-
-
-
-// For AJAX request
-$router->get('/data-dashboard',[DashboardController::class,'getPersonsData']);
-
-$router->get('/persons-data', [PersonController::class, 'getPersonsData']);
-$router->get('/persons-edit', [PersonController::class, 'show']); // remove {id}
-
-// post 
-
-$router->post('/people/update', [PersonController::class, 'update']);
-$router->post('/people/delete', [PersonController::class, 'delete']);
+// Update / Delete
+$router->post('/people/update', [PersonController::class, 'update'], AuthMiddleware::class);
+$router->post('/people/delete', [PersonController::class, 'delete'], AuthMiddleware::class);

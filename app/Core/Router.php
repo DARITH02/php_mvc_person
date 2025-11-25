@@ -1,75 +1,83 @@
 <?php
 namespace App\Core;
 
-class Router{
+use App\Core\Database; // make sure you have this
+use PDO;
 
-    private $routes = [];
+class Router
+{
+    private array $routes = [];
+    private PDO $pdo;
 
-    public function get($uri , $callback){
-        $this->routes['GET'][$uri] =$callback;
+    public function __construct()
+    {
+        // Create PDO instance once for all controllers
+        $this->pdo = Database::connect();
     }
 
-
-    public function post($uri,$callback) {
-        $this->routes['POST'][$uri] = $callback;
+    // Register GET route
+    public function get($uri, $callback, $middleware = null)
+    {
+        $this->routes['GET'][$uri] = [
+            'callback' => $callback,
+            'middleware' => $middleware
+        ];
     }
 
+    // Register POST route
+    public function post($uri, $callback, $middleware = null)
+    {
+        $this->routes['POST'][$uri] = [
+            'callback' => $callback,
+            'middleware' => $middleware
+        ];
+    }
 
-public function dispatch($uri){
-    $method = $_SERVER['REQUEST_METHOD'];
-    $uri = strtok($uri, '?');
+    // Dispatch current request
+    public function dispatch($uri)
+    {
+        $method = $_SERVER['REQUEST_METHOD'];
+        $uri = strtok($uri, '?'); // remove query string
 
-
-    if(!isset($this->routes[$method][$uri])){
-          // Route not found → show 404 view
+        if (!isset($this->routes[$method][$uri])) {
             http_response_code(404);
             $notFound = __DIR__ . '/../Views/notFound/404.php';
-            if (file_exists($notFound)) {
-                require $notFound;
-            } else {
-                echo "<h2 class='text-red-500 text-xl'>404 - Page Not Found</h2>";
+            if (file_exists($notFound)) require $notFound;
+            else echo "<h2 class='text-red-500 text-xl'>404 - Page Not Found</h2>";
+            return;
+        }
+
+        $route = $this->routes[$method][$uri];
+
+        // Run middleware if exists
+        if (!empty($route['middleware'])) {
+            $middlewareClass = $route['middleware'];
+            $middleware = new $middlewareClass();
+            if (method_exists($middleware, 'handle') && $middleware->handle() === false) return;
+        }
+
+        $callback = $route['callback'];
+
+        // If callback is array [ControllerClass, 'method']
+        if (is_array($callback)) {
+            $controllerClass = $callback[0];
+            $methodName = $callback[1];
+
+            // Pass PDO to controller
+            $controller = new $controllerClass($this->pdo);
+
+            if (!method_exists($controller, $methodName)) {
+                http_response_code(500);
+                echo "Method $methodName not found in controller $controllerClass";
+                return;
             }
-        return;
+
+            return $controller->$methodName();
+        }
+
+        if (is_callable($callback)) return call_user_func($callback);
+
+        http_response_code(500);
+        echo "Invalid callback";
     }
-
-    $callback = $this->routes[$method][$uri];
-
-    // If callback is array [ControllerClass, 'method']
-    if(is_array($callback)) {
-        $controller = new $callback[0](); // instantiate the controller
-        $methodName = $callback[1];
-        return $controller->$methodName();
-    }
-
-    // If callback is a simple callable function
-    if(is_callable($callback)) {
-        return call_user_func($callback);
-    }
-
-    // If callback is invalid
-    http_response_code(500);
-    echo "Invalid callback";
 }
-
-    
-
-
-    // public function dispatch($uri){
-
-
-    //     $method =$_SERVER['REQUEST_METHOD'];
-    //     $uri = strtok($uri,'?');
-
-
-    //     if(!isset($this->routes[$method][$uri])){
-    //         http_response_code(404);
-
-    //         echo "404 - Not Found";
-
-    //         return;
-    //     }
-
-    //     call_user_func($this->routes[$method][$uri]);
-    // }
-
-};

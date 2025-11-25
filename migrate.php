@@ -25,3 +25,20 @@ foreach ($migrationFiles as $file) {
         echo "Migration class {$className} not found in {$file}.\n";
     }
 }
+
+
+// CREATE DATABASE mvc_db
+
+
+// CREATE TABLE persons (
+//     id INT AUTO_INCREMENT PRIMARY KEY,
+//     firstName VARCHAR(255) NOT NULL,
+//     lastName VARCHAR(255) NOT NULL,
+//     email VARCHAR(255) NOT NULL UNIQUE,
+//     phone VARCHAR(50) UNIQUE,
+//     dob DATE,
+//     age INT,
+//     image VARCHAR(255),  
+//     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+//     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+// );
